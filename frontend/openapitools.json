@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@openapitools/openapi-generator-cli/config.schema.json",
+  "spaces": 2,
+  "generator-cli": {
+    "version": "7.28.0",
+    "generators": {
+      "frontend": {
+        "generatorName": "typescript-fetch",
+        "inputSpec": "#{cwd}/../openapi/lookout-contract.yaml",
+        "output": "#{cwd}/src/api/generated",
+        "additionalProperties": {
+          "supportsES6": "true",
+          "useSingleRequestParameter": "true",
+          "modelPropertyNaming": "original"
+        },
+        "globalProperty": {
+          "apiDocs": "false",
+          "modelDocs": "false",
+          "apiTests": "false",
+          "modelTests": "false"
+        }
+      }
+    }
+  }
+}
