@@ -1,0 +1,26 @@
+{
+  "stats" : {
+    "seriesCount" : 1,
+    "episodesWatched" : 1,
+    "episodesTotal" : 6
+  },
+  "continueWatching" : [ {
+    "seriesId" : "guid_1",
+    "seriesName" : "YHBZBYLNT",
+    "backdropW500Url" : "mock://tmdbJGRPG",
+    "episodeCount" : 6,
+    "episodeWatchedCount" : 1,
+    "nextEpisodeId" : "guid_2",
+    "nextEpisodeSeasonNumber" : 1,
+    "nextEpisodeNumber" : 2,
+    "nextEpisodeName" : "MJE",
+    "nextEpisodeAirDate" : "2024-01-02"
+  } ],
+  "recentlyAdded" : [ {
+    "id" : "guid_1",
+    "name" : "YHBZBYLNT",
+    "backdropW500Url" : "mock://tmdbJGRPG",
+    "episodeCount" : 6,
+    "episodeWatchedCount" : 1
+  } ]
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="e89047b2-2412-4500-8c03-c5bd6e5237cc" author="mav">
+
+        <createTable tableName="episode">
+            <column name="id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_episode"/>
+            </column>
+
+            <column name="version" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modified_at" type="timestamp with time zone"/>
+
+            <column name="season_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ext_id" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="season_number" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="episode_number" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="air_date" type="date"/>
+            <column name="is_last" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)"/>
+            <column name="overview" type="text"/>
+            <column name="runtime" type="int"/>
+            <column name="still_path" type="varchar(255)"/>
+            <column name="vote_average" type="double"/>
+            <column name="vote_count" type="bigint"/>
+            <column name="watched_at" type="timestamp with time zone"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2b318626-8cc1-450a-a471-140282f0e21f" author="mav">
+
+        <addForeignKeyConstraint baseColumnNames="season_id"
+                                 baseTableName="episode"
+                                 constraintName="fk_episode_on_season_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="season"/>
+    </changeSet>
+
+    <changeSet id="079b1321-246c-4eba-89fd-26d9faadba10" author="mav" dbms="postgresql">
+        <sql>
+            create index idx_episode_watched
+                on episode (watched_at)
+                where watched_at is not null;
+        </sql>
+    </changeSet>
+    
+    <changeSet id="1f30f088-06f6-4e0c-ad12-082295a7390d" author="mav" dbms="postgresql">
+        <sql>
+            create index ix_episode_on_unwatched
+                on episode (season_id, season_number, episode_number)
+                where watched_at is null;
+        </sql>
+    </changeSet>
+
+    <changeSet id="b9fae641-dc83-4c6f-a1e4-467dcdb7ce6f" author="mav">
+
+        <addUniqueConstraint tableName="episode" columnNames="season_id, episode_number"
+                             constraintName="uq_episode_on_season_id_episode_number"/>
+    </changeSet>
+</databaseChangeLog>

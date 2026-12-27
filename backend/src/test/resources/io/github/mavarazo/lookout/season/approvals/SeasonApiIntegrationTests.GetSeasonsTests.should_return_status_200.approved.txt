@@ -1,0 +1,11 @@
+[ {
+  "id" : "guid_1",
+  "seasonNumber" : 1,
+  "airDate" : "2022-03-06",
+  "name" : "XFWJANQ",
+  "runtimeTotal" : 54088,
+  "posterW500Url" : "mock://tmdbWWCEVE",
+  "voteAverage" : 8816.01,
+  "episodeCount" : 10,
+  "episodeWatchedCount" : 0
+} ]

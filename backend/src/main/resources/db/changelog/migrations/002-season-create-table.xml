@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="3f95e735-4b73-40e3-9478-1cfadeb8b6a9" author="mav">
+
+        <createTable tableName="season">
+            <column name="id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_season"/>
+            </column>
+
+            <column name="version" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modified_at" type="timestamp with time zone"/>
+
+            <column name="series_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ext_id" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="season_number" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="air_date" type="date"/>
+            <column name="name" type="varchar(255)"/>
+            <column name="overview" type="text"/>
+            <column name="poster_path" type="varchar(255)"/>
+            <column name="vote_average" type="double"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2797332e-b937-46f4-9dc3-c3773d6b9d50" author="mav">
+
+        <addForeignKeyConstraint baseColumnNames="series_id"
+                                 baseTableName="season"
+                                 constraintName="fk_season_on_series_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="series"/>
+    </changeSet>
+
+    <changeSet id="0da973d6-d484-495a-b57d-e5791da8f253" author="mav">
+
+        <addUniqueConstraint tableName="season" columnNames="series_id, season_number"
+                             constraintName="uq_season_on_series_id_season_number"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,793 @@
+openapi: 3.1.0
+info:
+  title: Lookout API
+  description: Lookout API
+  version: 1.0.0
+tags:
+  - name: Dashboard
+  - name: Discovery
+  - name: Series
+  - name: Season
+  - name: Episode
+
+paths:
+  /v1/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [ Dashboard ]
+      responses:
+        200:
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+
+  /v1/discovery/popular:
+    get:
+      operationId: getPopularSeries
+      tags: [ Discovery ]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+      responses:
+        200:
+          description: Paged popular series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedDiscoverySeriesOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/discovery/trending:
+    get:
+      operationId: getTrendingSeries
+      tags: [ Discovery ]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - in: query
+          name: trendingTimeWindow
+          schema:
+            $ref: '#/components/schemas/TrendingTimeWindow'
+            default: day
+      responses:
+        200:
+          description: Paged trending series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedDiscoverySeriesOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/discovery/search:
+    get:
+      operationId: searchSeries
+      tags: [ Discovery ]
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        200:
+          description: Paged series matching the search query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedDiscoverySeriesOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/episodes/{id}:
+    patch:
+      operationId: patchEpisode
+      tags: [ Episode ]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            $ref: '#/components/schemas/ID'
+      requestBody:
+        $ref: '#/components/requestBodies/PatchEpisode'
+      responses:
+        200:
+          description: Updated episode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpisodeOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        404:
+          $ref: '#/components/responses/NotFound'
+        422:
+          $ref: '#/components/responses/UnprocessableContent'
+  
+  /v1/seasons/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          $ref: '#/components/schemas/ID'
+
+    get:
+      operationId: getSeason
+      tags: [ Season ]
+      responses:
+        200:
+          description: Season details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        404:
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchSeason
+      tags: [ Season ]
+      requestBody:
+        $ref: '#/components/requestBodies/PatchSeason'
+      responses:
+        200:
+          description: Updated season
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        404:
+          $ref: '#/components/responses/NotFound'
+
+  /v1/seasons/{seasonId}/episodes:
+    parameters:
+      - in: path
+        name: seasonId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ID'
+
+    get:
+      operationId: getEpisodes
+      tags: [ Episode ]
+      responses:
+        200:
+          description: Episodes for the season
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EpisodeOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/series:
+    get:
+      operationId: getSeriesList
+      tags: [ Series ]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - in: query
+          name: seriesSort
+          schema:
+            $ref: '#/components/schemas/SeriesSort'
+      responses:
+        200:
+          description: Paged series list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedSeriesOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+
+    post:
+      operationId: createSeries
+      tags: [ Series ]
+      requestBody:
+        $ref: '#/components/requestBodies/CreateSeries'
+      responses:
+        201:
+          description: Series created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Series'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        409:
+          $ref: '#/components/responses/Conflict'
+
+  /v1/series/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          $ref: '#/components/schemas/ID'
+
+    get:
+      operationId: getSeries
+      tags: [ Series ]
+      responses:
+        200:
+          description: Series details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Series'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        404:
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: removeSeries
+      tags: [ Series ]
+      responses:
+        204:
+          description: Series removed
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/series/{seriesId}/seasons:
+    parameters:
+      - in: path
+        name: seriesId
+        required: true
+        schema:
+          $ref: '#/components/schemas/ID'
+
+    get:
+      operationId: getSeasons
+      tags: [ Season ]
+      responses:
+        200:
+          description: Seasons for the series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeasonOverview'
+        400:
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  parameters:
+    Query:
+      in: query
+      name: query
+      required: true
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 255
+
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+
+    PageSize:
+      in: query
+      name: pageSize
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+  requestBodies:
+    PatchEpisode:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PatchWatchedRequest'
+
+    PatchSeason:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PatchWatchedRequest'
+
+    CreateSeries:
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              extId:
+                type: integer
+                format: int32
+                minimum: 1
+            required: [extId]
+      required: true
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+    Conflict:
+      description: Resource conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+    UnprocessableContent:
+      description: Request cannot be processed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+  schemas:
+    Date:
+      type: [ string, 'null' ]
+      format: date
+
+    ID:
+      type: string
+      format: uuid
+
+    PagedResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        totalPages:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        hasNext:
+          type: boolean
+        isLast:
+          type: boolean
+      required:
+        - page
+        - size
+        - totalPages
+        - totalElements
+        - hasNext
+        - isLast
+
+    PatchWatchedRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        watched:
+          type: boolean
+      required: [ watched ]
+
+    ProblemDetail:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: [ string, 'null' ]
+      required:
+        - type
+        - title
+        - status
+        - detail
+
+    SeriesSort:
+      type: string
+      enum: [ recently-added, title-asc, first-aired-desc,first-aired-asc, popularity-desc ]
+
+    TrendingTimeWindow:
+      type: string
+      enum: [ day, week ]
+
+    Dashboard:
+      type: object
+      additionalProperties: false
+      properties:
+        stats:
+          $ref: '#/components/schemas/Stats'
+        continueWatching:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContinueWatching'
+        recentlyAdded:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecentlyAdded'
+      required:
+        - stats
+        - continueWatching
+        - recentlyAdded
+
+
+    Stats:
+      type: object
+      additionalProperties: false
+      properties:
+        seriesCount:
+          type: integer
+          format: int64
+        episodesWatched:
+          type: integer
+          format: int64
+        episodesTotal:
+          type: integer
+          format: int64
+      required:
+        - seriesCount
+        - episodesWatched
+        - episodesTotal
+
+    ContinueWatching:
+      type: object
+      additionalProperties: false
+      properties:
+        seriesId:
+          $ref: '#/components/schemas/ID'
+        seriesName:
+          type: [ string, 'null' ]
+        backdropW500Url:
+          type: [ string, 'null' ]
+        episodeCount:
+          type: integer
+          format: int64
+        episodeWatchedCount:
+          type: integer
+          format: int64
+        nextEpisodeId:
+          $ref: '#/components/schemas/ID'
+        nextEpisodeSeasonNumber:
+          type: integer
+        nextEpisodeNumber:
+          type: integer
+        nextEpisodeName:
+          type: [ string, 'null' ]
+        nextEpisodeAirDate:
+          $ref: '#/components/schemas/Date'
+      required:
+        - seriesId
+        - seriesName
+        - backdropW500Url
+        - episodeCount
+        - episodeWatchedCount
+        - nextEpisodeId
+        - nextEpisodeSeasonNumber
+        - nextEpisodeNumber
+        - nextEpisodeName
+        - nextEpisodeAirDate
+
+    RecentlyAdded:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        name:
+          type: [ string, 'null' ]
+        backdropW500Url:
+          type: [ string, 'null' ]
+        episodeCount:
+          type: integer
+          format: int64
+        episodeWatchedCount:
+          type: integer
+          format: int64
+      required:
+        - id
+        - name
+        - backdropW500Url
+        - episodeCount
+        - episodeWatchedCount
+
+    PagedDiscoverySeriesOverview:
+      type: object
+      additionalProperties: false
+      allOf:
+        - $ref: '#/components/schemas/PagedResponse'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/DiscoverySeriesOverview'
+          required:
+            - items
+
+    DiscoverySeriesOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        extId:
+          type: integer
+        name:
+          type: [ string, 'null' ]
+        originalName:
+          type: [ string, 'null' ]
+        overview:
+          type: [ string, 'null' ]
+        firstAirDate:
+          $ref: '#/components/schemas/Date'
+        backdropW500Url:
+          type: [ string, 'null' ]
+        posterW500Url:
+          type: [ string, 'null' ]
+        popularity:
+          type: [ number, 'null' ]
+          format: double
+        voteAverage:
+          type: [ number, 'null' ]
+          format: double
+        voteCount:
+          type: [ integer, 'null' ]
+          format: int64
+        isAlreadyAdded:
+          type: boolean
+      required:
+        - extId
+        - name
+        - originalName
+        - overview
+        - firstAirDate
+        - backdropW500Url
+        - posterW500Url
+        - popularity
+        - voteAverage
+        - voteCount
+        - isAlreadyAdded
+
+    EpisodeOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        seasonNumber:
+          type: integer
+        episodeNumber:
+          type: integer
+        airDate:
+          $ref: '#/components/schemas/Date'
+        isLast:
+          type: boolean
+        name:
+          type: [ string, 'null' ]
+        overview:
+          type: [ string, 'null' ]
+        runtime:
+          type: [ integer, 'null' ]
+          format: int32
+        stillW500Url:
+          type: [ string, 'null' ]
+        voteAverage:
+          type: [ number, 'null' ]
+          format: double
+        voteCount:
+          type: [ integer, 'null' ]
+          format: int64
+        watched:
+          type: boolean
+      required:
+        - id
+        - seasonNumber
+        - episodeNumber
+        - airDate
+        - isLast
+        - name
+        - overview
+        - runtime
+        - stillW500Url
+        - voteAverage
+        - voteCount
+        - watched
+
+    SeasonOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        seasonNumber:
+          type: integer
+        airDate:
+          $ref: '#/components/schemas/Date'
+        name:
+          type: [ string, 'null' ]
+        runtimeTotal:
+          type: [ integer, 'null' ]
+          format: int32
+        posterW500Url:
+          type: [ string, 'null' ]
+        voteAverage:
+          type: [ number, 'null' ]
+          format: double
+        episodeCount:
+          type: integer
+          format: int64
+        episodeWatchedCount:
+          type: integer
+          format: int64
+      required:
+        - id
+        - seasonNumber
+        - airDate
+        - name
+        - runtimeTotal
+        - posterW500Url
+        - voteAverage
+        - episodeCount
+        - episodeWatchedCount
+
+    Season:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        seriesId:
+          $ref: '#/components/schemas/ID'
+        seasonNumber:
+          type: integer
+        airDate:
+          $ref: '#/components/schemas/Date'
+        name:
+          type: [ string, 'null' ]
+        overview:
+          type: [ string, 'null' ]
+        posterW500Url:
+          type: [ string, 'null' ]
+        voteAverage:
+          type: [ number, 'null' ]
+          format: double
+      required:
+        - id
+        - seriesId
+        - seasonNumber
+        - airDate
+        - name
+        - overview
+        - posterW500Url
+        - voteAverage
+
+    PagedSeriesOverview:
+      type: object
+      additionalProperties: false
+      allOf:
+        - $ref: '#/components/schemas/PagedResponse'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/SeriesOverview'
+          required:
+            - items
+
+
+    SeriesOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        name:
+          type: [ string, 'null' ]
+        originalName:
+          type: [ string, 'null' ]
+        overview:
+          type: [ string, 'null' ]
+        backdropW500Url:
+          type: [ string, 'null' ]
+        episodeCount:
+          type: integer
+          format: int64
+        episodeWatchedCount:
+          type: integer
+          format: int64
+      required:
+        - id
+        - name
+        - originalName
+        - overview
+        - backdropW500Url
+        - episodeCount
+        - episodeWatchedCount
+
+    Series:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        name:
+          type: [ string, 'null' ]
+        originalName:
+          type: [ string, 'null' ]
+        overview:
+          type: [ string, 'null' ]
+        tagline:
+          type: [ string, 'null' ]
+        homepage:
+          type: [ string, 'null' ]
+        firstAirDate:
+          $ref: '#/components/schemas/Date'
+        lastAirDate:
+          $ref: '#/components/schemas/Date'
+        backdropW500Url:
+          type: [ string, 'null' ]
+        posterW500Url:
+          type: [ string, 'null' ]
+        inProduction:
+          type: boolean
+        status:
+          type: [ string, 'null' ]
+        numberOfSeasons:
+          type: [ integer, 'null' ]
+        numberOfEpisodes:
+          type: [ integer, 'null' ]
+        popularity:
+          type: [ number, 'null' ]
+          format: double
+        voteAverage:
+          type: [ number, 'null' ]
+          format: double
+        voteCount:
+          type: [ integer, 'null' ]
+          format: int64
+      required:
+        - id
+        - name
+        - originalName
+        - overview
+        - tagline
+        - homepage
+        - firstAirDate
+        - lastAirDate
+        - backdropW500Url
+        - posterW500Url
+        - inProduction
+        - status
+        - numberOfSeasons
+        - numberOfEpisodes
+        - popularity
+        - voteAverage
+        - voteCount

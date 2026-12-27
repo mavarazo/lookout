@@ -1,0 +1,5 @@
+lookout:
+  tmdb:
+    base-url: https://api.themoviedb.org/3
+    image:
+      w500-base-url: https://image.tmdb.org/t/p/w500

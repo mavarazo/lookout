@@ -1,0 +1,9 @@
+{
+  "stats" : {
+    "seriesCount" : 0,
+    "episodesWatched" : 0,
+    "episodesTotal" : 0
+  },
+  "continueWatching" : [ ],
+  "recentlyAdded" : [ ]
+}

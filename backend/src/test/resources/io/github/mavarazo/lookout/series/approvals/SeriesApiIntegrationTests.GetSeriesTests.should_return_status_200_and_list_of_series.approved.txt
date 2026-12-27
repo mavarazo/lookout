@@ -1,0 +1,49 @@
+{
+  "page" : 1,
+  "size" : 5,
+  "totalPages" : 2,
+  "totalElements" : 10,
+  "hasNext" : true,
+  "isLast" : false,
+  "items" : [ {
+    "id" : "guid_1",
+    "name" : "VZKZGKML",
+    "originalName" : "LEWXXBDOF",
+    "overview" : "MRDOU",
+    "backdropW500Url" : "mock://tmdbKHBYOWIG",
+    "episodeCount" : 0,
+    "episodeWatchedCount" : 0
+  }, {
+    "id" : "guid_2",
+    "name" : "IOYGJ",
+    "originalName" : "KDIOJG",
+    "overview" : "GKSWOH",
+    "backdropW500Url" : "mock://tmdbZQKQQHEXPM",
+    "episodeCount" : 0,
+    "episodeWatchedCount" : 0
+  }, {
+    "id" : "guid_3",
+    "name" : "LTFPCGCIJ",
+    "originalName" : "WYOSIQQCRQ",
+    "overview" : "FJU",
+    "backdropW500Url" : "mock://tmdbIIPWLS",
+    "episodeCount" : 0,
+    "episodeWatchedCount" : 0
+  }, {
+    "id" : "guid_4",
+    "name" : "QWH",
+    "originalName" : "SRFI",
+    "overview" : "HOGKW",
+    "backdropW500Url" : "mock://tmdbMKHLLPYUYQ",
+    "episodeCount" : 0,
+    "episodeWatchedCount" : 0
+  }, {
+    "id" : "guid_5",
+    "name" : "TIK",
+    "originalName" : "OPWAOVGOY",
+    "overview" : "ZZTAWIUHQI",
+    "backdropW500Url" : "mock://tmdbACDVU",
+    "episodeCount" : 0,
+    "episodeWatchedCount" : 0
+  } ]
+}

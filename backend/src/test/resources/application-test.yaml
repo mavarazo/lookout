@@ -1,0 +1,9 @@
+lookout:
+  series:
+    refresh:
+      cron: '-'
+  tmdb:
+    base-url: mock://tmdb
+    access_token: tmdb
+    image:
+      w500-base-url: mock://tmdb

@@ -1,0 +1,19 @@
+{
+  "id" : "guid_1",
+  "name" : "YHBZBYLNT",
+  "originalName" : "BRWXYPSC",
+  "overview" : "HLGLYDV",
+  "tagline" : "YUHYUZQCX",
+  "homepage" : "JIWG",
+  "firstAirDate" : "2024-09-15",
+  "lastAirDate" : "2003-07-18",
+  "backdropW500Url" : "mock://tmdbJGRPG",
+  "posterW500Url" : "mock://tmdbOTM",
+  "inProduction" : false,
+  "status" : "VZBDQMT",
+  "numberOfSeasons" : 6073,
+  "numberOfEpisodes" : 4005,
+  "popularity" : 2430.75,
+  "voteAverage" : 1331.89,
+  "voteCount" : 4488
+}

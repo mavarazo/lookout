@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="81e992f6-a8d9-4443-9a53-654a4a22dcac" author="mav">
+
+        <createTable tableName="series">
+            <column name="id" type="uuid">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_series"/>
+            </column>
+
+            <column name="version" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp with time zone">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modified_at" type="timestamp with time zone"/>
+
+            <column name="ext_id" type="int">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="varchar(255)"/>
+            <column name="original_name" type="varchar(255)"/>
+            <column name="overview" type="text"/>
+            <column name="tagline" type="varchar(255)"/>
+            <column name="homepage" type="varchar(255)"/>
+            <column name="first_air_date" type="date"/>
+            <column name="last_air_date" type="date"/>
+            <column name="backdrop_path" type="varchar(255)"/>
+            <column name="poster_path" type="varchar(255)"/>
+            <column name="in_production" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(255)"/>
+            <column name="number_of_seasons" type="int"/>
+            <column name="number_of_episodes" type="int"/>
+            <column name="popularity" type="double"/>
+            <column name="vote_average" type="double"/>
+            <column name="vote_count" type="bigint"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="9251d1f0-f7b4-46ee-8b9c-d29e047dcfef" author="mav">
+
+        <createIndex tableName="series" indexName="idx_series_on_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="cc27a1b7-beec-49d7-9309-da46904ee230" author="mav">
+
+        <createIndex tableName="series" indexName="idx_series_on_first_air_date">
+            <column name="first_air_date"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="80932800-e776-4d40-bbcd-17b98a12d503" author="mav">
+
+        <createIndex tableName="series" indexName="idx_series_on_popularity">
+            <column name="popularity"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3b4625c6-8761-4e3d-8bd2-f3ec9c3dd61c" author="mav">
+
+        <createIndex tableName="series" indexName="idx_series_on_in_production">
+            <column name="in_production"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

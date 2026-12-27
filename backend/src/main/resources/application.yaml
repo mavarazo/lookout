@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  cache:
+    cache-names:
+      - tmdb_series_cache
+      - tmdb_series_genre_cache
+      - tmdb_series_popular_cache
+      - tmdb_series_season_cache
+      - tmdb_series_search_cache
+      - tmdb_series_trending_cache
+    caffeine:
+      spec: maximumSize=256,expireAfterWrite=15m
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+  main:
+    banner-mode: off
+  threads:
+    virtual:
+      enabled: true
+
+lookout:
+  time-zone: Europe/Zurich
+  series:
+    refresh:
+      cron: 0 0 3 * * *
+  tmdb:
+    base-url: https://api.themoviedb.org/3
+    access_token: ${TMDB_API_ACCESS_TOKEN}
+    image:
+      w500-base-url: https://image.tmdb.org/t/p/w500
