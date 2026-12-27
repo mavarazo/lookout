@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.idea
+.env
+.env.*
+compose*.yaml
+README.md
+LICENSE
+
+**/node_modules
+**/dist
+**/build
+**/.gradle
+**/.approval_tests_temp
+**/*.log

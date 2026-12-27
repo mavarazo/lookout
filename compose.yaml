@@ -1,0 +1,117 @@
+# Production stack. Pulls images published to GHCR by .github/workflows/publish.yml.
+# Usage: docker compose pull && docker compose up -d
+name: lookout
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lookout}
+      POSTGRES_USER: ${POSTGRES_USER:-lookout}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - db
+    cap_drop:
+      - ALL
+    cap_add:
+      # Needed by the official image's entrypoint to prepare PGDATA and drop
+      # privileges to the postgres user.
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *default-logging
+    stop_grace_period: 30s
+
+  backend:
+    image: ghcr.io/mavarazo/lookout-backend:${LOOKOUT_VERSION:?Set LOOKOUT_VERSION in .env}
+    init: true
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-lookout}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-lookout}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TMDB_API_ACCESS_TOKEN: ${TMDB_API_ACCESS_TOKEN:?Set TMDB_API_ACCESS_TOKEN in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - http://127.0.0.1:8080/actuator/health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - app
+      - db
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    logging: *default-logging
+    stop_grace_period: 30s
+
+  frontend:
+    image: ghcr.io/mavarazo/lookout-frontend:${LOOKOUT_VERSION:?Set LOOKOUT_VERSION in .env}
+    init: true
+    ports:
+      - "${LOOKOUT_BIND_ADDRESS:-127.0.0.1}:${LOOKOUT_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - app
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  postgres-data:
+
+networks:
+  app:
+  db:
+    internal: true
