@@ -4,6 +4,7 @@ import io.github.mavarazo.lookout.AbstractIntegrationTests;
 import io.github.mavarazo.lookout.api.SeriesApi;
 import io.github.mavarazo.lookout.api.model.CreateSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.PagedSeriesOverviewDto;
+import io.github.mavarazo.lookout.api.model.PatchSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.SeriesDto;
 import io.github.mavarazo.lookout.domain.entity.Episode;
 import io.github.mavarazo.lookout.domain.entity.Season;
@@ -17,6 +18,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.springframework.http.HttpStatus;
+
+import java.time.Instant;
+import java.time.LocalDate;
 
 import static io.restassured.RestAssured.get;
 import static io.restassured.RestAssured.given;
@@ -85,7 +89,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                             invocation -> TmdbSeasonDtoFixture.createWithEpisodes(1515L, invocation.getArgument(1), 2));
 
             // act && assert
-            SeriesDto result = given().contentType(ContentType.JSON)
+            final SeriesDto result = given().contentType(ContentType.JSON)
                     .body(new CreateSeriesRequestDto(123))
                     .when()
                     .post(SeriesApi.PATH_CREATE_SERIES)
@@ -93,8 +97,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .statusCode(HttpStatus.CREATED.value())
                     .extract()
                     .body()
-                    .as(new TypeRef<>() {
-                    });
+                    .as(new TypeRef<>() {});
 
             assertThat(result).isNotNull();
 
@@ -118,6 +121,136 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .post(SeriesApi.PATH_CREATE_SERIES)
                     .then()
                     .statusCode(HttpStatus.CONFLICT.value());
+        }
+    }
+
+    @Nested
+    class PatchSeriesTests {
+
+        @Test
+        void should_return_status_200_when_mark_series_as_watched() {
+            // arrange
+            final Series series = SeriesFixture.createWithSeasons(1515L, 1, 10);
+            series.drop(clock.instant());
+            testDataManager.save(series);
+
+            assertThat(testDataManager.findAll(Episode.class))
+                    .allSatisfy(episode -> assertThat(episode.isWatched()).isFalse());
+
+            // act
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(Boolean.TRUE, null))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, series.getId())
+                    .then()
+                    .statusCode(HttpStatus.OK.value());
+
+            // assert
+            assertThat(testDataManager.findAll(Episode.class))
+                    .allSatisfy(episode -> assertThat(episode.isWatched()).isTrue());
+
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
+        }
+
+        @Test
+        void should_return_status_200_when_mark_series_as_unwatched() {
+            // arrange
+            final Instant now = clock.instant();
+            final LocalDate today = LocalDate.ofInstant(now, clock.getZone());
+
+            final Series series = SeriesFixture.createWithSeasons(1515L, 1, 10);
+            series.markEpisodesAsWatched(true, now, today);
+            series.drop(now);
+            testDataManager.save(series);
+
+            assertThat(testDataManager.findAll(Episode.class))
+                    .allSatisfy(episode -> assertThat(episode.isWatched()).isTrue());
+
+            // act
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(Boolean.FALSE, null))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, series.getId())
+                    .then()
+                    .statusCode(HttpStatus.OK.value());
+
+            // assert
+            assertThat(testDataManager.findAll(Episode.class))
+                    .allSatisfy(episode -> assertThat(episode.isWatched()).isFalse());
+
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
+        }
+
+        @Test
+        void should_return_status_200_when_drop_series() {
+            // arrange
+            final Series series = testDataManager.save(SeriesFixture.create(1515L));
+
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(false, Series::isDropped);
+
+            // act
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(null, Boolean.TRUE))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, series.getId())
+                    .then()
+                    .statusCode(HttpStatus.OK.value());
+
+            // assert
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
+        }
+
+        @Test
+        void should_return_status_200_when_undrop_series() {
+            // arrange
+            final Series series = SeriesFixture.create(1515L);
+            series.drop(clock.instant());
+            testDataManager.save(series);
+
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
+
+            // act
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(null, Boolean.FALSE))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, series.getId())
+                    .then()
+                    .statusCode(HttpStatus.OK.value());
+
+            // assert
+            assertThat(testDataManager.findById(Series.class, series.getId())).returns(false, Series::isDropped);
+        }
+
+        @Test
+        void should_return_status_400_when_request_body_is_null() {
+            // act && assert
+            given().contentType(ContentType.JSON)
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, "73a0cc3e-4158-452a-b650-d91febb74da5")
+                    .then()
+                    .statusCode(HttpStatus.BAD_REQUEST.value());
+        }
+
+        @Test
+        void should_return_status_400_when_request_body_is_empty() {
+            // act && assert
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(null, null))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, "73a0cc3e-4158-452a-b650-d91febb74da5")
+                    .then()
+                    .statusCode(HttpStatus.BAD_REQUEST.value());
+        }
+
+        @Test
+        void should_return_status_404() {
+            // act && assert
+            given().contentType(ContentType.JSON)
+                    .body(new PatchSeriesRequestDto(null, Boolean.FALSE))
+                    .when()
+                    .patch(SeriesApi.PATH_PATCH_SERIES, "f5354282-e58e-4374-a883-979d30103176")
+                    .then()
+                    .statusCode(HttpStatus.NOT_FOUND.value());
         }
     }
 }

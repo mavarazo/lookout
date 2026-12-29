@@ -12,7 +12,6 @@ import io.github.mavarazo.lookout.tmdb.model.TmdbSeriesDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -131,7 +130,7 @@ class RefreshSeriesServiceTests extends AbstractIntegrationTests {
         final Series series = testDataManager.save(SeriesFixture.createWithSeasons(1515L, 1, 1));
         final Season season = series.getSeasons().getFirst();
         final Episode episode = season.getEpisodes().getFirst();
-        episode.setWatchedAt(Instant.now(clock));
+        episode.setWatchedAt(clock.instant());
         testDataManager.update(episode);
 
         final TmdbSeriesDto tmdbSeriesDto = TmdbSeriesDto.builder()

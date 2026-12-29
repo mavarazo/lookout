@@ -17,6 +17,7 @@ public interface SeriesMapper {
     @Mapping(target = "extId", source = "id")
     @Mapping(target = "seasons", ignore = true)
     @Mapping(target = "inProduction", expression = "java(Boolean.TRUE.equals(tmdbSeriesDto.inProduction()))")
+    @Mapping(target = "droppedAt", ignore = true)
     Series mapToSeries(TmdbSeriesDto tmdbSeriesDto);
 
     @Mapping(target = "id", ignore = true)
@@ -26,5 +27,6 @@ public interface SeriesMapper {
     @Mapping(target = "extId", ignore = true)
     @Mapping(target = "seasons", ignore = true)
     @Mapping(target = "inProduction", expression = "java(Boolean.TRUE.equals(tmdbSeriesDto.inProduction()))")
+    @Mapping(target = "droppedAt", ignore = true)
     void updateSeries(@MappingTarget Series series, TmdbSeriesDto tmdbSeriesDto);
 }

@@ -35,6 +35,11 @@ public class TestDataManager {
         this.dataSource = dataSource;
     }
 
+    public <T> T findById(final Class<T> entity, final Object id) {
+        return transactionTemplate.execute(
+                _ -> testEntityManager.getEntityManager().find(entity, id));
+    }
+
     public <T> List<T> findAll(final Class<T> entity) {
         return transactionTemplate.execute(_ -> {
             final EntityManager entityManager = testEntityManager.getEntityManager();

@@ -228,14 +228,22 @@ paths:
         404:
           $ref: '#/components/responses/NotFound'
 
-    delete:
-      operationId: removeSeries
+    patch:
+      operationId: patchSeries
       tags: [ Series ]
+      requestBody:
+        $ref: '#/components/requestBodies/PatchSeries'
       responses:
-        204:
-          description: Series removed
+        200:
+          description: Updated series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Series'
         400:
           $ref: '#/components/responses/BadRequest'
+        404:
+          $ref: '#/components/responses/NotFound'
 
   /v1/series/{seriesId}/seasons:
     parameters:
@@ -314,8 +322,22 @@ components:
                 type: integer
                 format: int32
                 minimum: 1
-            required: [extId]
+            required: [ extId ]
       required: true
+
+    PatchSeries:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              watched:
+                type: boolean
+              dropped:
+                type: boolean
+            minProperties: 1
 
   responses:
     BadRequest:

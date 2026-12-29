@@ -36,7 +36,12 @@ public class Episode extends AbstractAuditEntity {
     private String stillPath;
     private Double voteAverage;
     private Long voteCount;
+
     private Instant watchedAt;
+
+    public boolean hasAiredOn(final LocalDate today) {
+        return airDate != null && !airDate.isAfter(today);
+    }
 
     public void markAsLast(final Integer extId) {
         if (extId != null) {

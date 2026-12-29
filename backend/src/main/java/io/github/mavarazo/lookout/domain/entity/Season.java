@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.SuperBuilder;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,5 +45,15 @@ public class Season extends AbstractAuditEntity {
     public void addEpisode(final Episode episode) {
         episode.setSeason(this);
         episodes.add(episode);
+    }
+
+    public void markEpisodesAsWatched(final boolean watched, final Instant now, final LocalDate today) {
+        episodes.stream().filter(e -> e.hasAiredOn(today)).forEach(e -> {
+            if (watched) {
+                e.markAsWatched(now);
+            } else {
+                e.markAsUnwatched();
+            }
+        });
     }
 }
