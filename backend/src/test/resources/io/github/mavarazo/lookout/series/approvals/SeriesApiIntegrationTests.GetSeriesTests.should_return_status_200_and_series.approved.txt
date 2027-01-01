@@ -15,5 +15,6 @@
   "numberOfEpisodes" : 4005,
   "popularity" : 2430.75,
   "voteAverage" : 1331.89,
-  "voteCount" : 4488
+  "voteCount" : 4488,
+  "watchStatus" : "planned"
 }

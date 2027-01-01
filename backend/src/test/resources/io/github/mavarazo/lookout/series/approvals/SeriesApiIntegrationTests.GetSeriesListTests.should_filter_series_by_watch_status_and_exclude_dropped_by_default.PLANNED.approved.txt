@@ -1,0 +1,18 @@
+{
+  "page" : 1,
+  "size" : 50,
+  "totalPages" : 1,
+  "totalElements" : 1,
+  "hasNext" : false,
+  "isLast" : true,
+  "items" : [ {
+    "id" : "guid_1",
+    "name" : "MYUWWK",
+    "originalName" : "XNF",
+    "overview" : "QGEEBEOAPE",
+    "backdropW500Url" : "mock://tmdbWMMPMPYLW",
+    "episodeCount" : 3,
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
+  } ]
+}

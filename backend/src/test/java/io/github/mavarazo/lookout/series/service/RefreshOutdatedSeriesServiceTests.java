@@ -31,7 +31,7 @@ class RefreshOutdatedSeriesServiceTests extends AbstractIntegrationTests {
     private RefreshOutdatedSeriesService sut;
 
     @Test
-    void should_refresh_only_series_in_production() {
+    void should_refresh_only_non_dropped_series_in_production() {
         // arrange
         final Series seriesInProduction = testDataManager.save(
                 SeriesFixture.aSeries().set(field(Series::isInProduction), true).create());
@@ -39,6 +39,11 @@ class RefreshOutdatedSeriesServiceTests extends AbstractIntegrationTests {
         final Series seriesNotInProduction = testDataManager.save(SeriesFixture.aSeries()
                 .set(field(Series::isInProduction), false)
                 .create());
+
+        final Series seriesIsDroppedAt =
+                SeriesFixture.aSeries().set(field(Series::isInProduction), true).create();
+        seriesIsDroppedAt.setDroppedAt(clock.instant());
+        testDataManager.save(seriesIsDroppedAt);
 
         final TmdbSeriesDto tmdbSeriesDto = mock(TmdbSeriesDto.class);
         when(tmdbSeriesDto.seasons()).thenReturn(List.of());
@@ -50,6 +55,7 @@ class RefreshOutdatedSeriesServiceTests extends AbstractIntegrationTests {
         // assert
         verify(refreshSeriesService).refreshSeries(eq(seriesInProduction.getId()), eq(tmdbSeriesDto), anyList());
         verify(refreshSeriesService, never()).refreshSeries(eq(seriesNotInProduction.getId()), any(), anyList());
+        verify(refreshSeriesService, never()).refreshSeries(eq(seriesIsDroppedAt.getId()), any(), anyList());
     }
 
     @Test

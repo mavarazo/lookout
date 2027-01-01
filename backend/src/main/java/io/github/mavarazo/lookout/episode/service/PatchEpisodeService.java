@@ -28,16 +28,19 @@ public class PatchEpisodeService {
     public EpisodeOverviewDto patchEpisode(final UUID id, final PatchWatchedRequestDto patchEpisodeRequestDto) {
         final Episode episode = episodeRepository.findById(id).orElseThrow(() -> new EpisodeNotFoundException(id));
 
-        final LocalDate today = LocalDate.now(clock);
-        if (episode.getAirDate() == null || episode.getAirDate().isAfter(today)) {
+        final Instant now = clock.instant();
+        final LocalDate today = LocalDate.ofInstant(now, clock.getZone());
+
+        if (!episode.hasAiredOn(today)) {
             throw new EpisodeNotAiredException(id);
         }
 
         if (patchEpisodeRequestDto.watched()) {
-            episode.markAsWatched(Instant.now(clock));
+            episode.markAsWatched(now);
         } else {
             episode.markAsUnwatched();
         }
-        return episodeOverviewDtoMapper.mapToEpisodeOverviewDto(episodeRepository.save(episode));
+
+        return episodeOverviewDtoMapper.mapToEpisodeOverviewDto(episode);
     }
 }

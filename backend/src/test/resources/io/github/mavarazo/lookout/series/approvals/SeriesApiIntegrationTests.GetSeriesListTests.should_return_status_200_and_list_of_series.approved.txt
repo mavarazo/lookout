@@ -12,7 +12,8 @@
     "overview" : "MRDOU",
     "backdropW500Url" : "mock://tmdbKHBYOWIG",
     "episodeCount" : 0,
-    "episodeWatchedCount" : 0
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
   }, {
     "id" : "guid_2",
     "name" : "IOYGJ",
@@ -20,7 +21,8 @@
     "overview" : "GKSWOH",
     "backdropW500Url" : "mock://tmdbZQKQQHEXPM",
     "episodeCount" : 0,
-    "episodeWatchedCount" : 0
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
   }, {
     "id" : "guid_3",
     "name" : "LTFPCGCIJ",
@@ -28,7 +30,8 @@
     "overview" : "FJU",
     "backdropW500Url" : "mock://tmdbIIPWLS",
     "episodeCount" : 0,
-    "episodeWatchedCount" : 0
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
   }, {
     "id" : "guid_4",
     "name" : "QWH",
@@ -36,7 +39,8 @@
     "overview" : "HOGKW",
     "backdropW500Url" : "mock://tmdbMKHLLPYUYQ",
     "episodeCount" : 0,
-    "episodeWatchedCount" : 0
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
   }, {
     "id" : "guid_5",
     "name" : "TIK",
@@ -44,6 +48,7 @@
     "overview" : "ZZTAWIUHQI",
     "backdropW500Url" : "mock://tmdbACDVU",
     "episodeCount" : 0,
-    "episodeWatchedCount" : 0
+    "episodeWatchedCount" : 0,
+    "watchStatus" : "planned"
   } ]
 }

@@ -27,20 +27,11 @@ public class PatchSeasonService {
     public SeasonDto patchSeason(final UUID id, final PatchWatchedRequestDto requestBody) {
         final Season season = seasonRepository.findById(id).orElseThrow(() -> new SeasonNotFoundException(id));
 
-        final LocalDate today = LocalDate.now(clock);
-        final Instant now = Instant.now(clock);
+        final Instant now = clock.instant();
+        final LocalDate today = LocalDate.ofInstant(now, clock.getZone());
 
-        season.getEpisodes().stream()
-                .filter(episode ->
-                        episode.getAirDate() != null && !episode.getAirDate().isAfter(today))
-                .forEach(episode -> {
-                    if (requestBody.watched()) {
-                        episode.markAsWatched(now);
-                    } else {
-                        episode.markAsUnwatched();
-                    }
-                });
+        season.markEpisodesAsWatched(requestBody.watched(), now, today);
 
-        return seasonDtoMapper.mapToSeasonDto(seasonRepository.save(season));
+        return seasonDtoMapper.mapToSeasonDto(season);
     }
 }

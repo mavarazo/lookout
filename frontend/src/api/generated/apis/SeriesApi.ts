@@ -24,6 +24,11 @@ import {
     PagedSeriesOverviewToJSON,
 } from '../models/PagedSeriesOverview';
 import {
+    type PatchSeriesRequest,
+    PatchSeriesRequestFromJSON,
+    PatchSeriesRequestToJSON,
+} from '../models/PatchSeriesRequest';
+import {
     type ProblemDetail,
     ProblemDetailFromJSON,
     ProblemDetailToJSON,
@@ -38,6 +43,11 @@ import {
     SeriesSortFromJSON,
     SeriesSortToJSON,
 } from '../models/SeriesSort';
+import {
+    type WatchStatus,
+    WatchStatusFromJSON,
+    WatchStatusToJSON,
+} from '../models/WatchStatus';
 
 export interface CreateSeriesOperationRequest {
     /**
@@ -66,13 +76,21 @@ export interface GetSeriesListRequest {
      * 
      */
     seriesSort?: SeriesSort;
+    /**
+     * 
+     */
+    watchStatus?: WatchStatus;
 }
 
-export interface RemoveSeriesRequest {
+export interface PatchSeriesOperationRequest {
     /**
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    patchSeriesRequest: PatchSeriesRequest;
 }
 
 /**
@@ -186,6 +204,10 @@ export class SeriesApi extends runtime.BaseAPI {
             queryParameters['seriesSort'] = requestParameters['seriesSort'];
         }
 
+        if (requestParameters['watchStatus'] != null) {
+            queryParameters['watchStatus'] = requestParameters['watchStatus'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
 
@@ -216,13 +238,20 @@ export class SeriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Creates request options for removeSeries without sending the request
+     * Creates request options for patchSeries without sending the request
      */
-    async removeSeriesRequestOpts(requestParameters: RemoveSeriesRequest): Promise<runtime.RequestOpts> {
+    async patchSeriesRequestOpts(requestParameters: PatchSeriesOperationRequest): Promise<runtime.RequestOpts> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling removeSeries().'
+                'Required parameter "id" was null or undefined when calling patchSeries().'
+            );
+        }
+
+        if (requestParameters['patchSeriesRequest'] == null) {
+            throw new runtime.RequiredError(
+                'patchSeriesRequest',
+                'Required parameter "patchSeriesRequest" was null or undefined when calling patchSeries().'
             );
         }
 
@@ -230,31 +259,35 @@ export class SeriesApi extends runtime.BaseAPI {
 
         const headerParameters: runtime.HTTPHeaders = {};
 
+        headerParameters['Content-Type'] = 'application/json';
+
 
         let urlPath = `/v1/series/{id}`;
         urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
 
         return {
             path: urlPath,
-            method: 'DELETE',
+            method: 'PATCH',
             headers: headerParameters,
             query: queryParameters,
+            body: PatchSeriesRequestToJSON(requestParameters['patchSeriesRequest']),
         };
     }
 
     /**
      */
-    async removeSeriesRaw(requestParameters: RemoveSeriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        const requestOptions = await this.removeSeriesRequestOpts(requestParameters);
+    async patchSeriesRaw(requestParameters: PatchSeriesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Series>> {
+        const requestOptions = await this.patchSeriesRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.VoidApiResponse(response);
+        return new runtime.JSONApiResponse(response, (jsonValue) => SeriesFromJSON(jsonValue));
     }
 
     /**
      */
-    async removeSeries(requestParameters: RemoveSeriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.removeSeriesRaw(requestParameters, initOverrides);
+    async patchSeries(requestParameters: PatchSeriesOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Series> {
+        const response = await this.patchSeriesRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
 }

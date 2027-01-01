@@ -44,9 +44,12 @@ public class AbstractIntegrationTests {
         testDataManager.truncateAll();
     }
 
-    protected void verifyAsJson(final Object o) {
+    protected void verifyAsJson(final Object o, final String... parameters) {
         final JsonMapper jsonMapper = new JsonMapper();
+
+        final Options options = new Options(Scrubbers::scrubGuid);
         Approvals.verify(
-                jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(o), new Options(Scrubbers::scrubGuid));
+                jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(o),
+                Approvals.NAMES.withParameters(options, parameters));
     }
 }

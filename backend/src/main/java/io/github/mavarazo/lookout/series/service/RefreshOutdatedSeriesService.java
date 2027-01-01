@@ -27,7 +27,7 @@ public class RefreshOutdatedSeriesService {
             cacheNames = {"tmdb_series_cache", "tmdb_series_season_cache"},
             beforeInvocation = true)
     public void refresh() {
-        final List<Series> series = seriesRepository.findAllByInProduction();
+        final List<Series> series = seriesRepository.findAllByInProductionAndDroppedAtIsNull();
         for (final Series s : series) {
             try {
 

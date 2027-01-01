@@ -13,9 +13,9 @@ import static org.instancio.Select.field;
 public final class EpisodeFixture {
 
     private static final Model<Episode> MODEL = EntityFixture.model(Episode.class)
-            .ignore(field(Episode::getSeason))
             .generate(field(Episode::getExtId), gen -> gen.ints().range(1, Integer.MAX_VALUE))
             .generate(all(LocalDate.class), FixtureSupport.localDateGeneratorSpec())
+            .ignore(field(Episode::getSeason))
             .ignore(field(Episode::getWatchedAt))
             .ignore(field(Episode::isLast))
             .toModel();

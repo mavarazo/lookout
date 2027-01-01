@@ -1,4 +1,3 @@
-.openapi-generator-ignore
 apis/DashboardApi.ts
 apis/DiscoveryApi.ts
 apis/EpisodeApi.ts
@@ -14,6 +13,7 @@ models/EpisodeOverview.ts
 models/PagedDiscoverySeriesOverview.ts
 models/PagedResponse.ts
 models/PagedSeriesOverview.ts
+models/PatchSeriesRequest.ts
 models/PatchWatchedRequest.ts
 models/ProblemDetail.ts
 models/RecentlyAdded.ts
@@ -24,5 +24,6 @@ models/SeriesOverview.ts
 models/SeriesSort.ts
 models/Stats.ts
 models/TrendingTimeWindow.ts
+models/WatchStatus.ts
 models/index.ts
 runtime.ts

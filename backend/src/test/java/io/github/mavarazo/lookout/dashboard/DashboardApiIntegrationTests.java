@@ -4,6 +4,8 @@ import io.github.mavarazo.lookout.AbstractIntegrationTests;
 import io.github.mavarazo.lookout.api.DashboardApi;
 import io.github.mavarazo.lookout.api.model.ContinueWatchingDto;
 import io.github.mavarazo.lookout.api.model.DashboardDto;
+import io.github.mavarazo.lookout.api.model.RecentlyAddedDto;
+import io.github.mavarazo.lookout.api.model.StatsDto;
 import io.github.mavarazo.lookout.domain.entity.Episode;
 import io.github.mavarazo.lookout.domain.entity.Season;
 import io.github.mavarazo.lookout.domain.entity.Series;
@@ -107,6 +109,39 @@ class DashboardApiIntegrationTests extends AbstractIntegrationTests {
                     .extracting(ContinueWatchingDto::nextEpisodeNumber)
                     .containsExactly(2, 2);
             assertThat(result.recentlyAdded()).hasSize(5);
+        }
+
+        @Test
+        void should_exclude_dropped_series_from_dashboard_but_keep_its_watched_episodes_in_stats() {
+            // arrange
+            final Series active = SeriesFixture.createWithSeasons(1515L, 1, 2);
+            setAirDates(active, LocalDate.of(2024, 1, 1));
+            firstEpisode(active).markAsWatched(Instant.parse("2024-01-10T20:00:00Z"));
+
+            final Series dropped = SeriesFixture.createWithSeasons(2020L, 1, 2);
+            setAirDates(dropped, LocalDate.of(2024, 1, 1));
+            firstEpisode(dropped).markAsWatched(Instant.parse("2024-01-11T20:00:00Z"));
+            dropped.drop(Instant.parse("2024-02-01T00:00:00Z"));
+
+            List.of(active, dropped).forEach(testDataManager::save);
+
+            // act
+            final DashboardDto result = get(DashboardApi.PATH_GET_DASHBOARD)
+                    .then()
+                    .statusCode(HttpStatus.OK.value())
+                    .extract()
+                    .body()
+                    .as(new TypeRef<>() {});
+
+            // assert
+            assertThat(result.stats())
+                    .returns(1L, StatsDto::seriesCount)
+                    .returns(2L, StatsDto::episodesWatched)
+                    .returns(2L, StatsDto::episodesTotal);
+            assertThat(result.continueWatching())
+                    .extracting(ContinueWatchingDto::seriesId)
+                    .containsExactly(active.getId());
+            assertThat(result.recentlyAdded()).extracting(RecentlyAddedDto::id).containsExactly(active.getId());
         }
 
         @Test

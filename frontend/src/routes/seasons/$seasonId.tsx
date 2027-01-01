@@ -10,7 +10,6 @@ import { formatShortDuration } from '@/features/shared/formatDuration.ts'
 import { Card } from '@/components/ui/card.tsx'
 import { EpisodeWatchedButton } from '@/features/episode/components/EpisodeWatchedButton.tsx'
 import { Poster } from '@/features/shared/components/Poster.tsx'
-import { SeriesSort } from '@/api/generated'
 
 export const Route = createFileRoute('/seasons/$seasonId')({
   loader: async ({ context: { queryClient }, params: { seasonId } }) => {
@@ -43,19 +42,11 @@ function RouteComponent() {
           links: [
             {
               name: 'Series',
-              link: (
-                <Link to="/series" search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }} />
-              ),
+              link: <Link to="/series" />,
             },
             {
               name: series.name || series.originalName || 'Untitled',
-              link: (
-                <Link
-                  to="/series/$seriesId"
-                  params={{ seriesId: season.seriesId }}
-                  search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }}
-                />
-              ),
+              link: <Link to="/series/$seriesId" params={{ seriesId: season.seriesId }} />,
             },
           ],
           currentPage: { name: season.name ?? `Season ${season.seasonNumber}` },

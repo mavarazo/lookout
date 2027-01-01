@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.SuperBuilder;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,8 @@ public class Series extends AbstractAuditEntity {
     private Double voteAverage;
     private Long voteCount;
 
+    private Instant droppedAt;
+
     @OneToMany(mappedBy = "series", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Season> seasons = new ArrayList<>();
@@ -47,5 +50,23 @@ public class Series extends AbstractAuditEntity {
     public void addSeason(final Season season) {
         season.setSeries(this);
         seasons.add(season);
+    }
+
+    public void markEpisodesAsWatched(final boolean watched, final Instant now, final LocalDate today) {
+        seasons.forEach(season -> season.markEpisodesAsWatched(watched, now, today));
+    }
+
+    public boolean isDropped() {
+        return droppedAt != null;
+    }
+
+    public void drop(final Instant droppedAt) {
+        if (this.droppedAt == null) {
+            this.droppedAt = droppedAt;
+        }
+    }
+
+    public void undrop() {
+        droppedAt = null;
     }
 }

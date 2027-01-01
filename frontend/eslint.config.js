@@ -9,7 +9,10 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 export default defineConfig([
   globalIgnores(['dist', 'src/api/generated']),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ['src/routes/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['Route'] }],
+    },
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,

@@ -14,9 +14,10 @@ import static org.instancio.Select.field;
 public final class SeriesFixture {
 
     private static final Model<Series> MODEL = EntityFixture.model(Series.class)
-            .ignore(field(Series::getSeasons))
             .generate(field(Series::getExtId), gen -> gen.ints().range(1, Integer.MAX_VALUE))
             .generate(all(LocalDate.class), FixtureSupport.localDateGeneratorSpec())
+            .ignore(field(Series::getDroppedAt))
+            .ignore(field(Series::getSeasons))
             .toModel();
 
     private SeriesFixture() {}

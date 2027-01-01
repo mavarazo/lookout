@@ -13,6 +13,14 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { WatchStatus } from './WatchStatus';
+import {
+    WatchStatusFromJSON,
+    WatchStatusFromJSONTyped,
+    WatchStatusToJSON,
+    WatchStatusToJSONTyped,
+} from './WatchStatus';
+
 /**
  * 
  * @export
@@ -87,7 +95,13 @@ export interface Series {
      * 
      */
     voteCount: number | null;
+    /**
+     * 
+     */
+    watchStatus?: WatchStatus;
 }
+
+
 
 /**
  * Check if a given object implements the Series interface.
@@ -140,6 +154,7 @@ export function SeriesFromJSONTyped(json: any, ignoreDiscriminator: boolean): Se
         'popularity': json['popularity'],
         'voteAverage': json['voteAverage'],
         'voteCount': json['voteCount'],
+        'watchStatus': json['watchStatus'] == null ? undefined : WatchStatusFromJSON(json['watchStatus']),
     };
 }
 
@@ -171,6 +186,7 @@ export function SeriesToJSONTyped(value?: Series | null, ignoreDiscriminator: bo
         'popularity': value['popularity'],
         'voteAverage': value['voteAverage'],
         'voteCount': value['voteCount'],
+        'watchStatus': WatchStatusToJSON(value['watchStatus']),
     };
 }
 
