@@ -1,4 +1,5 @@
 import { Progress } from '@/components/ui/progress.tsx'
+import { formatCount } from '@/features/shared/formatText.ts'
 
 interface WatchProgressProps {
   watched: number
@@ -6,14 +7,13 @@ interface WatchProgressProps {
 }
 
 export function WatchProgress({ watched, total }: WatchProgressProps) {
+  const percent = total === 0 ? 0 : (watched / total) * 100
+
   return (
     <div className="w-full">
-      <Progress
-        className="my-1"
-        value={watched === 0 || total === 0 ? 0 : Math.round((watched / total) * 100)}
-      />
+      <Progress className="my-1" value={percent} />
       <p className="text-xs text-muted-foreground">
-        {watched.toLocaleString()} of {total.toLocaleString()} episodes watched
+        {watched.toLocaleString()} of {formatCount(total, 'episode')} watched
       </p>
     </div>
   )

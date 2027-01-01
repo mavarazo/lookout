@@ -9,6 +9,7 @@ interface ActionStatusPillProps {
   solidAction?: boolean
   pending?: boolean
   disabled?: boolean
+  size?: 'sm' | 'default'
   ariaLabel?: string
   title?: string
   onClick: (event: MouseEvent<HTMLButtonElement>) => void
@@ -21,6 +22,7 @@ export function ActionStatusPill({
   solidAction = false,
   pending = false,
   disabled = false,
+  size = 'sm',
   ariaLabel,
   title,
   onClick,
@@ -28,14 +30,14 @@ export function ActionStatusPill({
   return (
     <Button
       type="button"
-      size="sm"
+      size={size}
       variant={active ? 'secondary' : solidAction ? 'default' : 'outline'}
       onClick={onClick}
       disabled={disabled || pending}
       aria-pressed={active}
       aria-label={ariaLabel}
       title={title}
-      className="h-7 rounded-full px-2.5 text-xs"
+      className="rounded-full"
     >
       {active ? <Check data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
       {pending ? 'Saving…' : active ? statusLabel : actionLabel}

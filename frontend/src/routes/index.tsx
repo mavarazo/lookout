@@ -44,25 +44,28 @@ function RouteComponent() {
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.continueWatching.map((item) => (
               <li key={item.seriesId}>
-                <Link
-                  to="/series/$seriesId"
-                  params={{ seriesId: item.seriesId }}
-                  search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }}
-                >
-                  <SeriesCard
-                    name={item.seriesName || 'Untitled'}
-                    backdropUrl={item.backdropW500Url}
-                    description={[
-                      `S${item.nextEpisodeSeasonNumber}E${item.nextEpisodeNumber}`,
-                      item.nextEpisodeName,
-                      item.nextEpisodeAirDate ? format(item.nextEpisodeAirDate, 'P') : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    episodeCount={item.episodeCount}
-                    watchedCount={item.episodeWatchedCount}
-                  />
-                </Link>
+                <SeriesCard
+                  name={item.seriesName || 'Untitled'}
+                  backdropUrl={item.backdropW500Url}
+                  description={[
+                    `S${item.nextEpisodeSeasonNumber}E${item.nextEpisodeNumber}`,
+                    item.nextEpisodeName,
+                    item.nextEpisodeAirDate ? format(item.nextEpisodeAirDate, 'P') : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  episodeCount={item.episodeCount}
+                  watchedCount={item.episodeWatchedCount}
+                  titleLink={
+                    <Link
+                      to="/series/$seriesId"
+                      params={{ seriesId: item.seriesId }}
+                      search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }}
+                    >
+                      {item.seriesName || 'Untitled'}
+                    </Link>
+                  }
+                />
               </li>
             ))}
           </ul>
@@ -114,18 +117,21 @@ function RouteComponent() {
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.recentlyAdded.map((item) => (
               <li key={item.id}>
-                <Link
-                  to="/series/$seriesId"
-                  params={{ seriesId: item.id }}
-                  search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }}
-                >
-                  <SeriesCard
-                    name={item.name ?? 'Untitled'}
-                    backdropUrl={item.backdropW500Url}
-                    episodeCount={item.episodeCount}
-                    watchedCount={item.episodeWatchedCount}
-                  />
-                </Link>
+                <SeriesCard
+                  name={item.name ?? 'Untitled'}
+                  backdropUrl={item.backdropW500Url}
+                  episodeCount={item.episodeCount}
+                  watchedCount={item.episodeWatchedCount}
+                  titleLink={
+                    <Link
+                      to="/series/$seriesId"
+                      params={{ seriesId: item.id }}
+                      search={{ seriesSort: SeriesSort.RecentlyAdded, page: 1 }}
+                    >
+                      {item.name ?? 'Untitled'}
+                    </Link>
+                  }
+                />
               </li>
             ))}
           </ul>

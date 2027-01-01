@@ -124,15 +124,18 @@ function RouteComponent() {
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.items.map((item) => (
               <li key={item.id}>
-                <Link to="/series/$seriesId" params={{ seriesId: item.id }}>
-                  <SeriesCard
-                    name={item.name ?? 'Untitled'}
-                    backdropUrl={item.backdropW500Url}
-                    description={item.overview ?? ''}
-                    episodeCount={item.episodeCount}
-                    watchedCount={item.episodeWatchedCount}
-                  />
-                </Link>
+                <SeriesCard
+                  name={item.name ?? 'Untitled'}
+                  backdropUrl={item.backdropW500Url}
+                  description={item.overview ?? ''}
+                  episodeCount={item.episodeCount}
+                  watchedCount={item.episodeWatchedCount}
+                  titleLink={
+                    <Link to="/series/$seriesId" params={{ seriesId: item.id }}>
+                      {item.name ?? 'Untitled'}
+                    </Link>
+                  }
+                />
               </li>
             ))}
           </ul>
