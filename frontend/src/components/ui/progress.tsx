@@ -1,7 +1,11 @@
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { cn } from 'cn'
 
-function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
+interface ProgressProps extends ProgressPrimitive.Root.Props {
+  size?: 'default' | 'sm'
+}
+
+function Progress({ className, children, value, size = 'default', ...props }: ProgressProps) {
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -10,7 +14,7 @@ function Progress({ className, children, value, ...props }: ProgressPrimitive.Ro
       {...props}
     >
       {children}
-      <ProgressTrack>
+      <ProgressTrack className={size === 'sm' ? 'h-2' : undefined}>
         <ProgressIndicator />
       </ProgressTrack>
     </ProgressPrimitive.Root>
