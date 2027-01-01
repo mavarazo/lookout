@@ -39,11 +39,11 @@ public class GetDashboardService {
     }
 
     private StatsDto getStats() {
-        final long seriesCount = seriesRepository.count();
+        final long seriesCount = seriesRepository.countByDroppedAtIsNull();
         final long episodesWatched = episodeRepository.countWatched();
-        final long episodesCount = episodeRepository.count();
+        final long episodesTotal = episodeRepository.countActiveSeriesEpisodes();
 
-        return new StatsDto(seriesCount, episodesWatched, episodesCount);
+        return new StatsDto(seriesCount, episodesWatched, episodesTotal);
     }
 
     private List<ContinueWatchingDto> getContinueWatching() {

@@ -1,0 +1,27 @@
+{
+  "page" : 1,
+  "size" : 50,
+  "totalPages" : 1,
+  "totalElements" : 2,
+  "hasNext" : false,
+  "isLast" : true,
+  "items" : [ {
+    "id" : "guid_1",
+    "name" : "QUVGJXPYB",
+    "originalName" : "ZME",
+    "overview" : "MTZO",
+    "backdropW500Url" : "mock://tmdbMSXAOB",
+    "episodeCount" : 3,
+    "episodeWatchedCount" : 3,
+    "watchStatus" : "watching"
+  }, {
+    "id" : "guid_2",
+    "name" : "REI",
+    "originalName" : "NEC",
+    "overview" : "KAEWPV",
+    "backdropW500Url" : "mock://tmdbSPUN",
+    "episodeCount" : 3,
+    "episodeWatchedCount" : 1,
+    "watchStatus" : "watching"
+  } ]
+}

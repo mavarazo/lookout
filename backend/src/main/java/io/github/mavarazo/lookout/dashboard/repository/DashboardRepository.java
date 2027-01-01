@@ -41,6 +41,7 @@ public interface DashboardRepository extends Repository<Series, UUID> {
             order by candidate.season_number, candidate.episode_number
             limit 1
         ) next_episode on true
+        where s.dropped_at is null
         group by
             s.id, s.name, s.backdrop_path,
             next_episode.id, next_episode.season_number,
@@ -61,6 +62,7 @@ public interface DashboardRepository extends Repository<Series, UUID> {
         from series s
         left join season se on se.series_id = s.id
         left join episode e on e.season_id = se.id
+        where s.dropped_at is null
         group by s.id, s.name, s.backdrop_path, s.created_at
         order by s.created_at desc
         """, nativeQuery = true)

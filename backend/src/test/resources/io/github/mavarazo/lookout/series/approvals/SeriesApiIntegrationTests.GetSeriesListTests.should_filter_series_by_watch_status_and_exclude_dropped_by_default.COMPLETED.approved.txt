@@ -1,0 +1,27 @@
+{
+  "page" : 1,
+  "size" : 50,
+  "totalPages" : 1,
+  "totalElements" : 2,
+  "hasNext" : false,
+  "isLast" : true,
+  "items" : [ {
+    "id" : "guid_1",
+    "name" : "JLHG",
+    "originalName" : "DCWGF",
+    "overview" : "GXQNEHCFHW",
+    "backdropW500Url" : "mock://tmdbICMHWRO",
+    "episodeCount" : 3,
+    "episodeWatchedCount" : 2,
+    "watchStatus" : "completed"
+  }, {
+    "id" : "guid_2",
+    "name" : "FPFWIPEUS",
+    "originalName" : "WKZOGMNDQ",
+    "overview" : "FBHZPXO",
+    "backdropW500Url" : "mock://tmdbAIVOOY",
+    "episodeCount" : 3,
+    "episodeWatchedCount" : 3,
+    "watchStatus" : "completed"
+  } ]
+}

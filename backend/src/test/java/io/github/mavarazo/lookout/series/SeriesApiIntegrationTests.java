@@ -6,6 +6,7 @@ import io.github.mavarazo.lookout.api.model.CreateSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.PagedSeriesOverviewDto;
 import io.github.mavarazo.lookout.api.model.PatchSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.SeriesDto;
+import io.github.mavarazo.lookout.api.model.WatchStatusDto;
 import io.github.mavarazo.lookout.domain.entity.Episode;
 import io.github.mavarazo.lookout.domain.entity.Season;
 import io.github.mavarazo.lookout.domain.entity.Series;
@@ -16,11 +17,17 @@ import io.restassured.common.mapper.TypeRef;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.mockito.ArgumentMatchers;
 import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static io.restassured.RestAssured.get;
 import static io.restassured.RestAssured.given;
@@ -31,7 +38,7 @@ import static org.mockito.Mockito.when;
 class SeriesApiIntegrationTests extends AbstractIntegrationTests {
 
     @Nested
-    class GetSeriesTests {
+    class GetSeriesListTests {
 
         @Test
         void should_return_status_200_and_list_of_series() {
@@ -49,6 +56,73 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
 
             verifyAsJson(result);
         }
+
+        @ParameterizedTest
+        @NullSource
+        @EnumSource(value = WatchStatusDto.class)
+        void should_filter_series_by_watch_status_and_exclude_dropped_by_default(final WatchStatusDto watchStatus) {
+            final Series planned = series(1L, false, 0, 3);
+
+            final Series watchingPartial = series(2L, false, 1, 3); // half-way through an ended show
+
+            final Series watchingCaughtUp = series(3L, true, 3, 3); // caught up, still in production
+
+            final Series completed = series(4L, false, 3, 3);
+
+            final Series dropped = series(5L, false, 1, 3);
+            dropped.drop(Instant.parse("2024-02-01T00:00:00Z"));
+
+            final Series completedWithFutureEpisode = series(6L, false, 2, 3);
+            completedWithFutureEpisode
+                    .getSeasons()
+                    .getFirst()
+                    .getEpisodes()
+                    .getLast()
+                    .setAirDate(LocalDate.now(clock).plusDays(5)); // third episode not aired yet
+
+            List.of(planned, watchingPartial, watchingCaughtUp, completed, dropped, completedWithFutureEpisode)
+                    .forEach(testDataManager::save);
+
+            // act && assert
+            final Map<String, Object> params = new HashMap<>();
+            params.put("pageSize", 50);
+            if (watchStatus != null) {
+                params.put("watchStatus", watchStatus.name());
+            }
+
+            final PagedSeriesOverviewDto result = given().queryParams(params)
+                    .get(SeriesApi.PATH_GET_SERIES_LIST)
+                    .then()
+                    .statusCode(HttpStatus.OK.value())
+                    .extract()
+                    .body()
+                    .as(new TypeRef<>() {});
+
+            if (watchStatus == null) {
+                verifyAsJson(result);
+            } else {
+                verifyAsJson(result, watchStatus.name());
+            }
+        }
+
+        private Series series(
+                final long seed, final boolean inProduction, final int watchedCount, final int episodeCount) {
+            final Series series = SeriesFixture.createWithSeasons(seed, 1, episodeCount);
+            series.setInProduction(inProduction);
+            final LocalDate today = LocalDate.now(clock);
+            final List<Episode> episodes = series.getSeasons().getFirst().getEpisodes();
+            for (int i = 0; i < episodes.size(); i++) {
+                episodes.get(i).setAirDate(today.minusDays(10 - i));
+                if (i < watchedCount) {
+                    episodes.get(i).markAsWatched(Instant.parse("2024-01-10T20:00:00Z"));
+                }
+            }
+            return series;
+        }
+    }
+
+    @Nested
+    class GetSeriesTests {
 
         @Test
         void should_return_status_200_and_series() {
@@ -137,7 +211,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
             assertThat(testDataManager.findAll(Episode.class))
                     .allSatisfy(episode -> assertThat(episode.isWatched()).isFalse());
 
-            // act
+            // act && assert
             given().contentType(ContentType.JSON)
                     .body(new PatchSeriesRequestDto(Boolean.TRUE, null))
                     .when()
@@ -145,7 +219,6 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .then()
                     .statusCode(HttpStatus.OK.value());
 
-            // assert
             assertThat(testDataManager.findAll(Episode.class))
                     .allSatisfy(episode -> assertThat(episode.isWatched()).isTrue());
 
@@ -166,7 +239,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
             assertThat(testDataManager.findAll(Episode.class))
                     .allSatisfy(episode -> assertThat(episode.isWatched()).isTrue());
 
-            // act
+            // act && assert
             given().contentType(ContentType.JSON)
                     .body(new PatchSeriesRequestDto(Boolean.FALSE, null))
                     .when()
@@ -174,7 +247,6 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .then()
                     .statusCode(HttpStatus.OK.value());
 
-            // assert
             assertThat(testDataManager.findAll(Episode.class))
                     .allSatisfy(episode -> assertThat(episode.isWatched()).isFalse());
 
@@ -188,7 +260,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
 
             assertThat(testDataManager.findById(Series.class, series.getId())).returns(false, Series::isDropped);
 
-            // act
+            // act && assert
             given().contentType(ContentType.JSON)
                     .body(new PatchSeriesRequestDto(null, Boolean.TRUE))
                     .when()
@@ -196,7 +268,6 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .then()
                     .statusCode(HttpStatus.OK.value());
 
-            // assert
             assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
         }
 
@@ -209,7 +280,7 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
 
             assertThat(testDataManager.findById(Series.class, series.getId())).returns(true, Series::isDropped);
 
-            // act
+            // act && assert
             given().contentType(ContentType.JSON)
                     .body(new PatchSeriesRequestDto(null, Boolean.FALSE))
                     .when()
@@ -217,7 +288,6 @@ class SeriesApiIntegrationTests extends AbstractIntegrationTests {
                     .then()
                     .statusCode(HttpStatus.OK.value());
 
-            // assert
             assertThat(testDataManager.findById(Series.class, series.getId())).returns(false, Series::isDropped);
         }
 

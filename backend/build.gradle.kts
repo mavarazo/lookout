@@ -116,7 +116,7 @@ openApiGenerate {
             // Match existing enum converters / deterministic generation
             "useEnumCaseInsensitive" to "true",
             "hideGenerationTimestamp" to "true",
-            "disallowAdditionalPropertiesIfNotPresent" to "false"
+            "disallowAdditionalPropertiesIfNotPresent" to "false",
         )
     )
 

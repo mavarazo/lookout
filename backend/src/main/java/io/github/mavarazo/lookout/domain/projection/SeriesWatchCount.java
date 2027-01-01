@@ -8,5 +8,7 @@ public interface SeriesWatchCount {
 
     Long getEpisodeCount();
 
+    Long getAiredEpisodeCount();
+
     Long getEpisodeWatchedCount();
 }

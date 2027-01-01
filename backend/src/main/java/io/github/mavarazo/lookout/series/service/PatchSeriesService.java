@@ -3,6 +3,7 @@ package io.github.mavarazo.lookout.series.service;
 import io.github.mavarazo.lookout.api.model.PatchSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.SeriesDto;
 import io.github.mavarazo.lookout.domain.entity.Series;
+import io.github.mavarazo.lookout.domain.projection.SeriesWatchCount;
 import io.github.mavarazo.lookout.domain.repository.SeriesRepository;
 import io.github.mavarazo.lookout.series.exception.PatchSeriesBadRequestException;
 import io.github.mavarazo.lookout.series.exception.SeriesNotFoundException;
@@ -37,7 +38,9 @@ public class PatchSeriesService {
 
         markAsWatched(series, patchSeriesRequestDto.watched(), now, today);
         drop(series, patchSeriesRequestDto.dropped(), now);
-        return seriesDtoMapper.mapToSeriesDto(series);
+
+        final SeriesWatchCount watchCount = seriesRepository.getSeriesWatchCount(series.getId(), today);
+        return seriesDtoMapper.mapToSeriesDto(series, WatchStatusResolver.resolve(series, watchCount));
     }
 
     private void markAsWatched(final Series series, final Boolean watched, final Instant now, final LocalDate today) {

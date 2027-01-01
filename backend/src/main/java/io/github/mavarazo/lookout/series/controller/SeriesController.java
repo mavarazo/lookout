@@ -6,6 +6,7 @@ import io.github.mavarazo.lookout.api.model.PagedSeriesOverviewDto;
 import io.github.mavarazo.lookout.api.model.PatchSeriesRequestDto;
 import io.github.mavarazo.lookout.api.model.SeriesDto;
 import io.github.mavarazo.lookout.api.model.SeriesSortDto;
+import io.github.mavarazo.lookout.api.model.WatchStatusDto;
 import io.github.mavarazo.lookout.series.service.AddSeriesToWatchlistService;
 import io.github.mavarazo.lookout.series.service.GetSeriesByIdService;
 import io.github.mavarazo.lookout.series.service.GetSeriesService;
@@ -30,8 +31,11 @@ public class SeriesController implements SeriesApi {
 
     @Override
     public ResponseEntity<PagedSeriesOverviewDto> getSeriesList(
-            final Integer page, final Integer pageSize, final SeriesSortDto seriesSort) {
-        return ResponseEntity.ok(getSeriesService.getSeries(page, pageSize, seriesSort));
+            final Integer page,
+            final Integer pageSize,
+            final SeriesSortDto seriesSort,
+            final WatchStatusDto watchStatus) {
+        return ResponseEntity.ok(getSeriesService.getSeries(page, pageSize, seriesSort, watchStatus));
     }
 
     @Override

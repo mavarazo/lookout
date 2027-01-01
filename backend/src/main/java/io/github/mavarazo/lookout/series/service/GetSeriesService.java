@@ -3,23 +3,26 @@ package io.github.mavarazo.lookout.series.service;
 import io.github.mavarazo.lookout.api.model.PagedSeriesOverviewDto;
 import io.github.mavarazo.lookout.api.model.SeriesOverviewDto;
 import io.github.mavarazo.lookout.api.model.SeriesSortDto;
-import io.github.mavarazo.lookout.domain.entity.AbstractAuditEntity;
+import io.github.mavarazo.lookout.api.model.WatchStatusDto;
 import io.github.mavarazo.lookout.domain.entity.Series;
 import io.github.mavarazo.lookout.domain.projection.SeriesWatchCount;
 import io.github.mavarazo.lookout.domain.repository.SeriesRepository;
 import io.github.mavarazo.lookout.series.mapper.SeriesOverviewDtoMapper;
+import io.github.mavarazo.lookout.series.model.WatchStatus;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.util.Optional.ofNullable;
 
 @Service
 @Transactional(readOnly = true)
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
 public class GetSeriesService {
 
     private final SeriesRepository seriesRepository;
+    private final Clock clock;
     private final SeriesOverviewDtoMapper seriesOverviewDtoMapper;
 
     private static Sort toSort(final SeriesSortDto seriesSort) {
@@ -59,38 +63,44 @@ public class GetSeriesService {
         };
     }
 
-    public PagedSeriesOverviewDto getSeries(final int page, final int pageSize, final SeriesSortDto seriesSort) {
-        final PageRequest pageable = PageRequest.of(page - 1, pageSize, toSort(seriesSort));
-        final Page<Series> result = seriesRepository.findAll(pageable);
+    public PagedSeriesOverviewDto getSeries(
+            final int page, final int pageSize, final SeriesSortDto seriesSort, final WatchStatusDto watchStatus) {
+        final List<Series> allSeries = seriesRepository.findAll(toSort(seriesSort));
 
-        final Map<UUID, SeriesWatchCount> seriesWatchCounts = seriesRepository
-                .getSeriesWatchCount(
-                        result.get().map(AbstractAuditEntity::getId).collect(Collectors.toUnmodifiableSet()))
-                .stream()
+        final LocalDate today = LocalDate.ofInstant(clock.instant(), clock.getZone());
+        final Map<UUID, SeriesWatchCount> watchCountById = seriesRepository.getSeriesWatchCount(today).stream()
                 .collect(Collectors.toUnmodifiableMap(SeriesWatchCount::getId, Function.identity()));
 
-        final List<SeriesOverviewDto> seriesOverviewDtos = result.getContent().stream()
-                .map(series -> mapToSeriesOverviewDto(series, seriesWatchCounts.get(series.getId())))
+        final List<SeriesOverviewDto> result = allSeries.stream()
+                .map(series -> {
+                    final SeriesWatchCount watchCount = watchCountById.get(series.getId());
+                    return Map.entry(series, WatchStatusResolver.resolve(series, watchCount));
+                })
+                .filter(entry -> watchStatus == null
+                        ? entry.getValue() != WatchStatus.DROPPED
+                        : entry.getValue().name().equals(watchStatus.name()))
+                .map(entry -> {
+                    final Series series = entry.getKey();
+                    final SeriesWatchCount counts = watchCountById.get(series.getId());
+                    return seriesOverviewDtoMapper.mapToSeriesOverviewDto(
+                            series,
+                            ofNullable(counts)
+                                    .map(SeriesWatchCount::getEpisodeCount)
+                                    .orElse(0L),
+                            ofNullable(counts)
+                                    .map(SeriesWatchCount::getEpisodeWatchedCount)
+                                    .orElse(0L),
+                            entry.getValue());
+                })
                 .toList();
 
+        final long totalElements = result.size();
+        final int totalPages = (int) Math.ceil((double) totalElements / pageSize);
+        final int from = Math.min((page - 1) * pageSize, (int) totalElements);
+        final int to = Math.min(from + pageSize, (int) totalElements);
+        final boolean hasNext = to < totalElements;
+
         return new PagedSeriesOverviewDto(
-                page,
-                pageSize,
-                result.getTotalPages(),
-                result.getTotalElements(),
-                result.hasNext(),
-                result.isLast(),
-                seriesOverviewDtos);
-    }
-
-    private SeriesOverviewDto mapToSeriesOverviewDto(final Series series, final SeriesWatchCount seriesWatchCounts) {
-        final long episodeCount = seriesWatchCounts != null && seriesWatchCounts.getEpisodeCount() != null
-                ? seriesWatchCounts.getEpisodeCount()
-                : 0L;
-        final long episodeWatchedCount = seriesWatchCounts != null && seriesWatchCounts.getEpisodeWatchedCount() != null
-                ? seriesWatchCounts.getEpisodeWatchedCount()
-                : 0L;
-
-        return seriesOverviewDtoMapper.mapToSeriesOverviewDto(series, episodeCount, episodeWatchedCount);
+                page, pageSize, totalPages, totalElements, hasNext, !hasNext, result.subList(from, to));
     }
 }

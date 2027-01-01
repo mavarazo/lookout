@@ -177,6 +177,10 @@ paths:
           name: seriesSort
           schema:
             $ref: '#/components/schemas/SeriesSort'
+        - in: query
+          name: watchStatus
+          schema:
+            $ref: '#/components/schemas/WatchStatus'
       responses:
         200:
           description: Paged series list
@@ -441,6 +445,10 @@ components:
     TrendingTimeWindow:
       type: string
       enum: [ day, week ]
+
+    WatchStatus:
+      type: string
+      enum: [ planned, watching, completed, dropped ]
 
     Dashboard:
       type: object
@@ -745,6 +753,8 @@ components:
         episodeWatchedCount:
           type: integer
           format: int64
+        watchStatus:
+          $ref: '#/components/schemas/WatchStatus'
       required:
         - id
         - name
@@ -795,6 +805,8 @@ components:
         voteCount:
           type: [ integer, 'null' ]
           format: int64
+        watchStatus:
+          $ref: '#/components/schemas/WatchStatus'
       required:
         - id
         - name

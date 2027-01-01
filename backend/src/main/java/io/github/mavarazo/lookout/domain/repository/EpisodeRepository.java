@@ -11,8 +11,11 @@ import java.util.UUID;
 @Repository
 public interface EpisodeRepository extends JpaRepository<Episode, UUID> {
 
-    @Query("select count(*) from Episode e where e.watchedAt is not null")
+    @Query("select count(e) from Episode e where e.watchedAt is not null")
     long countWatched();
+
+    @Query("select count(e) from Episode e where e.season.series.droppedAt is null")
+    long countActiveSeriesEpisodes();
 
     List<Episode> findAllBySeason_Id(UUID seasonId);
 }
