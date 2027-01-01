@@ -8,6 +8,7 @@ import { ProgressStat } from '@/features/shared/components/ProgressStat.tsx'
 import { formatShortDuration } from '@/features/shared/formatDuration.ts'
 import { Poster } from '@/features/shared/components/Poster.tsx'
 import { SeasonCard } from '@/features/series/components/SeasonCard.tsx'
+import { WatchStatusBadge } from '@/features/series/components/WatchStatusBadge.tsx'
 
 export const Route = createFileRoute('/series/$seriesId')({
   loader: async ({ context: { queryClient }, params: { seriesId } }) => {
@@ -58,10 +59,13 @@ function RouteComponent() {
           />
         </div>
         <div className="col-span-3 space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {series.firstAirDate && <span>First aired {format(series.firstAirDate, 'P')} ·</span>}{' '}
-            Rating {series.voteAverage}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {series.watchStatus && <WatchStatusBadge status={series.watchStatus} />}
+            <p className="text-sm text-muted-foreground">
+              {series.firstAirDate && <span>First aired {format(series.firstAirDate, 'P')} ·</span>}{' '}
+              Rating {series.voteAverage}
+            </p>
+          </div>
           <p className="leading-relaxed">{series.overview}</p>
         </div>
       </section>
