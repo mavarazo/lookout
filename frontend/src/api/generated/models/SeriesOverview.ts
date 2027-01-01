@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { WatchStatus } from './WatchStatus';
+import {
+    WatchStatusFromJSON,
+    WatchStatusFromJSONTyped,
+    WatchStatusToJSON,
+    WatchStatusToJSONTyped,
+} from './WatchStatus';
+
 /**
  * 
  * @export
@@ -47,7 +55,13 @@ export interface SeriesOverview {
      * 
      */
     episodeWatchedCount: number;
+    /**
+     * 
+     */
+    watchStatus?: WatchStatus;
 }
+
+
 
 /**
  * Check if a given object implements the SeriesOverview interface.
@@ -80,6 +94,7 @@ export function SeriesOverviewFromJSONTyped(json: any, ignoreDiscriminator: bool
         'backdropW500Url': json['backdropW500Url'],
         'episodeCount': json['episodeCount'],
         'episodeWatchedCount': json['episodeWatchedCount'],
+        'watchStatus': json['watchStatus'] == null ? undefined : WatchStatusFromJSON(json['watchStatus']),
     };
 }
 
@@ -101,6 +116,7 @@ export function SeriesOverviewToJSONTyped(value?: SeriesOverview | null, ignoreD
         'backdropW500Url': value['backdropW500Url'],
         'episodeCount': value['episodeCount'],
         'episodeWatchedCount': value['episodeWatchedCount'],
+        'watchStatus': WatchStatusToJSON(value['watchStatus']),
     };
 }
 

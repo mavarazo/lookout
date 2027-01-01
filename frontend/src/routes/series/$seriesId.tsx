@@ -8,14 +8,8 @@ import { ProgressStat } from '@/features/shared/components/ProgressStat.tsx'
 import { formatShortDuration } from '@/features/shared/formatDuration.ts'
 import { Poster } from '@/features/shared/components/Poster.tsx'
 import { SeasonCard } from '@/features/series/components/SeasonCard.tsx'
-import { SeriesSort } from '@/api/generated'
 
 export const Route = createFileRoute('/series/$seriesId')({
-  validateSearch: (search: Record<string, unknown>) => ({
-    seriesSort: isSeriesSort(search.seriesSort) ? search.seriesSort : SeriesSort.RecentlyAdded,
-    page:
-      Number.isInteger(Number(search.page)) && Number(search.page) > 0 ? Number(search.page) : 1,
-  }),
   loader: async ({ context: { queryClient }, params: { seriesId } }) => {
     const [series, seasons] = await Promise.all([
       queryClient.query(seriesQueryOptions(seriesId)),
@@ -27,13 +21,8 @@ export const Route = createFileRoute('/series/$seriesId')({
   component: RouteComponent,
 })
 
-function isSeriesSort(value: unknown): value is SeriesSort {
-  return Object.values(SeriesSort).includes(value as SeriesSort)
-}
-
 function RouteComponent() {
   const { series, seasons } = Route.useLoaderData()
-  const { seriesSort: selectedSort, page } = Route.useSearch()
 
   const episodeCount = seasons.reduce((total, season) => total + season.episodeCount, 0)
   const watchedCount = seasons.reduce((total, season) => total + season.episodeWatchedCount, 0)
@@ -54,7 +43,7 @@ function RouteComponent() {
           links: [
             {
               name: 'Series',
-              link: <Link to="/series" search={{ seriesSort: selectedSort, page }} />,
+              link: <Link to="/series" />,
             },
           ],
           currentPage: { name: series.name || series.originalName || 'Untitled' },
