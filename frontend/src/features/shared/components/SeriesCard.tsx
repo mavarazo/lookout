@@ -23,7 +23,7 @@ export function SeriesCard({
   watchedCount,
 }: SeriesCardProps) {
   return (
-    <Card className="group relative h-full w-full gap-0 overflow-hidden rounded-xl border border-border bg-card p-0 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/50">
+    <Card className="group relative isolate h-full w-full gap-0 overflow-hidden rounded-xl border border-border bg-card p-0 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/50">
       <div className="relative h-28 overflow-hidden bg-accent">
         <Poster src={backdropUrl} alt={name} />
       </div>
